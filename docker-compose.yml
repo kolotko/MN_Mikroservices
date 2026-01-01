@@ -1,0 +1,40 @@
+version: "3.7"
+services:
+  service-a:
+    build:
+      context: ./Service-A/Service-A
+      dockerfile: Dockerfile
+    image: service-a
+    container_name: service-a
+    ports:
+      - "9091:8080"
+    networks:
+      - app-network
+
+  service-b:
+    build:
+      context: ./Service-B/Service-B
+      dockerfile: Dockerfile
+    image: service-b
+    container_name: service-b
+    ports:
+      - "9092:8080"
+    networks:
+      - app-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    ports:
+      - "9090:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - service-a
+      - service-b
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
