@@ -8,6 +8,13 @@ services:
     container_name: service-a
     ports:
       - "9091:8080"
+    environment:
+      - consul__host=consul
+      - consul__port=8500
+      - consul__discovery__serviceName=service-a-name
+      - consul__discovery__hostname=service-a
+      - consul__discovery__port=8080
+      - OtlpEndpoint=http://jaeger:4317
     networks:
       - app-network
 
@@ -19,6 +26,20 @@ services:
     container_name: service-b
     ports:
       - "9092:8080"
+    environment:
+      - consul__host=consul
+      - consul__port=8500
+      - consul__discovery__serviceName=service-b-name
+      - consul__discovery__hostname=service-b
+      - consul__discovery__port=8080
+      - OtlpEndpoint=http://jaeger:4317
+    networks:
+      - app-network
+
+  consul:
+    image: hashicorp/consul:latest
+    ports:
+      - 9093:8500
     networks:
       - app-network
 
@@ -30,8 +51,19 @@ services:
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
+      - consul
       - service-a
       - service-b
+    networks:
+      - app-network
+
+  jaeger:
+    image: jaegertracing/opentelemetry-all-in-one:latest
+    ports:
+      - 9094:16686
+      - 13133:13133
+      - 4317:4317
+      - 4318:4318
     networks:
       - app-network
 
